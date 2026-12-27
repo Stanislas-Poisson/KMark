@@ -68,20 +68,192 @@ text</p>
 </ul>',
         ];
 
-        yield 'nested list in a tight item with text after' => [
+        yield 'blank line between a nested list and a paragraph of the parent' => [
             '- a
   - b
 
   c
 - d',
             '<ul>
+<li>
+<p>a</p>
+<ul>
+<li>b</li>
+</ul>
+<p>c</p>
+</li>
+<li>
+<p>d</p>
+</li>
+</ul>',
+        ];
+
+        yield 'blank line between paragraphs of a nested item' => [
+            '- a
+  1. b
+
+     c
+- d',
+            '<ul>
+<li>a
+<ol>
+<li>
+<p>b</p>
+<p>c</p>
+</li>
+</ol>
+</li>
+<li>d</li>
+</ul>',
+        ];
+
+        yield 'blank line between parent items after a nested list' => [
+            '- a
+  - b
+
+- c',
+            '<ul>
+<li>
+<p>a</p>
+<ul>
+<li>b</li>
+</ul>
+</li>
+<li>
+<p>c</p>
+</li>
+</ul>',
+        ];
+
+        yield 'a heading ends the nested list before the blank line' => [
+            '- a
+  - b
+  # Heading
+
+  - c
+- d',
+            '<ul>
+<li>
+<p>a</p>
+<ul>
+<li>b</li>
+</ul>
+<h1>Heading</h1>
+<ul>
+<li>c</li>
+</ul>
+</li>
+<li>
+<p>d</p>
+</li>
+</ul>',
+        ];
+
+        yield 'a blank line in fenced code after a nested list' => [
+            '- a
+  - b
+  ~~~
+  hello
+
+  world
+  ~~~
+- d',
+            '<ul>
 <li>a
 <ul>
 <li>b</li>
 </ul>
-c
+<pre><code>hello
+
+world
+</code></pre>
 </li>
 <li>d</li>
+</ul>',
+        ];
+
+        yield 'a blank line between two blocks of the middle list only' => [
+            '- a
+  - b
+    - c
+
+    d
+- e',
+            '<ul>
+<li>a
+<ul>
+<li>
+<p>b</p>
+<ul>
+<li>c</li>
+</ul>
+<p>d</p>
+</li>
+</ul>
+</li>
+<li>e</li>
+</ul>',
+        ];
+
+        yield 'a later blank line keeps the attributes of an earlier paragraph' => [
+            '- a {#item}
+  {.intro}
+- b
+  - c
+
+  d {.end}',
+            '<ul>
+<li id="item">
+<p class="intro">a</p>
+</li>
+<li>
+<p>b</p>
+<ul>
+<li>c</li>
+</ul>
+<p class="end">d</p>
+</li>
+</ul>',
+        ];
+
+        yield 'a thematic break ends the nested list' => [
+            '- a
+  - b
+  * * *
+
+  * c
+- d',
+            '<ul>
+<li>
+<p>a</p>
+<ul>
+<li>b</li>
+</ul>
+<hr>
+<ul>
+<li>c</li>
+</ul>
+</li>
+<li>
+<p>d</p>
+</li>
+</ul>',
+        ];
+
+        yield 'a blank line after indented code separates two blocks of the item' => [
+            '-     code
+
+  after
+- d',
+            '<ul>
+<li>
+<pre><code>code
+</code></pre>
+<p>after</p>
+</li>
+<li>
+<p>d</p>
+</li>
 </ul>',
         ];
 

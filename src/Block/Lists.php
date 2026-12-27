@@ -25,11 +25,11 @@ final readonly class Lists implements BlockRule
             return null;
         }
 
-        [$items, $loose] = $this->items($lines, $first);
+        [$items, $loose] = $this->items($lines, $first, $blockContext);
 
         $tag   = $first->ordered ? 'ol' : 'ul';
         $start = $first->ordered && 1 !== $first->start ? ' start="' . $first->start . '"' : '';
-        $html  = array_map(fn (ListItem $listItem): string => $this->item($listItem, $loose, $blockContext), $items);
+        $html  = array_map(fn (array $item): string => $this->item($item[0], $item[1], $loose), $items);
 
         return '<' . $tag . $start . ">\n" . implode("\n", $html) . "\n</" . $tag . '>';
     }
@@ -55,20 +55,25 @@ final readonly class Lists implements BlockRule
         return $marker instanceof ListMarker && $marker->sameList($listMarker);
     }
 
-    private function item(ListItem $listItem, bool $loose, BlockContext $blockContext): string
+    /**
+     * @param list<string> $blocks
+     */
+    private function item(Attributes $attributes, array $blocks, bool $loose): string
     {
-        [$first, $attributes] = $this->attributes($listItem->lines[0]);
-        $blocks               = $blockContext->blocks->blocks([$first, ...array_slice($listItem->lines, 1)], ! $loose);
-        $open                 = '<li' . $attributes->render() . '>';
+        $open = '<li' . $attributes->render() . '>';
 
         if ([] === $blocks) {
             return $open . '</li>';
         }
 
+        if (! $loose) {
+            $blocks = array_map($this->tight(...), $blocks);
+        }
+
         $plain = str_starts_with($blocks[0], Paragraph::TIGHT);
         $html  = str_replace(Paragraph::TIGHT, '', implode("\n", $blocks));
 
-        if ($loose || ! $plain) {
+        if (! $plain) {
             return $open . "\n" . $html . "\n</li>";
         }
 
@@ -76,18 +81,20 @@ final readonly class Lists implements BlockRule
     }
 
     /**
-     * @return array{list<ListItem>, bool} the items, and whether the list is loose
+     * @return array{list<array{Attributes, list<string>}>, bool} the items, and whether the list is loose
      */
-    private function items(Lines $lines, ListMarker $listMarker): array
+    private function items(Lines $lines, ListMarker $listMarker, BlockContext $blockContext): array
     {
         $items = [];
         $loose = false;
 
         while ($this->continues($lines->peek(), $listMarker)) {
-            $item    = $this->itemReader->read($lines, ListMarker::read($lines->peek()) ?? $listMarker);
-            $items[] = $item;
-            $blanks  = $this->itemReader->blanks($lines);
-            $loose   = $loose || $item->spaced;
+            $item                 = $this->itemReader->read($lines, ListMarker::read($lines->peek()) ?? $listMarker);
+            [$first, $attributes] = $this->attributes($item->lines[0]);
+            $content              = [$first, ...array_slice($item->lines, 1)];
+            $blocks               = $blockContext->blocks->blocks($content, ! $loose, $loose);
+            $items[]              = [$attributes, $blocks];
+            $blanks               = $this->itemReader->blanks($lines);
 
             if (! $this->continues($lines->peek($blanks), $listMarker)) {
                 break;
@@ -98,5 +105,13 @@ final readonly class Lists implements BlockRule
         }
 
         return [$items, $loose];
+    }
+
+    /**
+     * Only a paragraph has the mark immediately after its opening tag.
+     */
+    private function tight(string $block): string
+    {
+        return preg_replace('/^<p(?: [^>]*)?>(' . Paragraph::TIGHT . '.*)<\/p>$/s', '$1', $block) ?? $block;
     }
 }

@@ -40,20 +40,22 @@ final readonly class BlockParser
     }
 
     /**
-     * The HTML of each block.
+     * Blanks between the blocks at this level make a list item loose.
+     * Check the line before each new block. A rule such as indented code may read trailing blanks.
      *
      * @param list<string> $lines
      *
      * @return list<string>
      */
-    public function blocks(array $lines, bool $tight = false): array
+    public function blocks(array $lines, bool $tight = false, bool &$spaced = false): array
     {
         $stream       = new Lines($lines);
         $blockContext = new BlockContext($this, $this->inlineParser, $tight);
         $blocks       = [];
 
         while (! $stream->eof()) {
-            if ('' !== trim($stream->peek() ?? '')) {
+            if ('' !== trim($stream->line())) {
+                $spaced   = $spaced || ([] !== $blocks && '' === trim($stream->line(-1)));
                 $blocks[] = $this->block($stream, $blockContext);
 
                 continue;

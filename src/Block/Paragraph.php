@@ -17,7 +17,7 @@ use KMark\Lines;
 final class Paragraph implements BlockRule
 {
     /**
-     * In a tight list the text is written without <p>: this mark in front of it tells so to the list.
+     * Mark the start of the text in a list paragraph. Its wrapper is kept until the list knows whether it is loose.
      */
     public const string TIGHT = "\x1f";
 
@@ -75,7 +75,8 @@ final class Paragraph implements BlockRule
         }
 
         $html = $blockContext->inline->render($content);
+        $body = $blockContext->tight ? self::TIGHT . $html : $html;
 
-        return $blockContext->tight ? self::TIGHT . $html : '<p' . $attributes->render() . '>' . $html . '</p>';
+        return '<p' . $attributes->render() . '>' . $body . '</p>';
     }
 }

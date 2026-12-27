@@ -18,8 +18,6 @@ final class ItemBuilder
      */
     private array $lines;
 
-    private bool $spaced = false;
-
     public function __construct(string $first)
     {
         $this->lines = [$first];
@@ -28,7 +26,7 @@ final class ItemBuilder
 
     public function build(): ListItem
     {
-        return new ListItem($this->lines, $this->spaced);
+        return new ListItem($this->lines);
     }
 
     /**
@@ -36,9 +34,8 @@ final class ItemBuilder
      */
     public function indented(int $blanks, string $line): void
     {
-        $this->spaced = $this->spaced || (0 < $blanks && ! $this->nested());
-        $this->lines  = [...$this->lines, ...array_fill(0, $blanks, ''), $line];
-        $this->last   = $line;
+        $this->lines = [...$this->lines, ...array_fill(0, $blanks, ''), $line];
+        $this->last  = $line;
     }
 
     public function last(): string
@@ -53,19 +50,5 @@ final class ItemBuilder
     {
         $this->lines[] = $line;
         $this->last    = $line;
-    }
-
-    /**
-     * Whether a nested list has started in the item: the blank lines after it belong to that list.
-     */
-    private function nested(): bool
-    {
-        foreach (array_slice($this->lines, 1) as $line) {
-            if (ListMarker::read($line) instanceof ListMarker) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

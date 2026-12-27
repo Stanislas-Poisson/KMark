@@ -251,7 +251,6 @@ KMark never throws on a text. Whatever it does not understand stays in the text,
 
 - **Styles follow the original Markdown, with regular expressions**, not the algorithm of CommonMark: a few rare nestings of `*` and `_` give another result.
 - **A link URL holds one level of parentheses and a link text one level of brackets.** Write `\)` and `\]` for any other.
-- **A blank line after a nested list** does not make the list that holds it loose.
 - **No footnotes, task lists or definition lists**, and the HTML written in the text is escaped unless the option says otherwise.
 
 ## Upgrading from 1.x
